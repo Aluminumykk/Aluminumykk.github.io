@@ -1,0 +1,250 @@
+---
+import BaseHead from "../components/BaseHead.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import SideBar from "../components/SideBar.astro";
+import { ViewTransitions } from "astro:transitions";
+
+import { SITE_TITLE, SITE_DESCRIPTION, TRANSITION_API } from "../config";
+import { GLOSSARY } from "../data/glossary";
+
+const {
+  image,
+  title = SITE_TITLE,
+  description = SITE_DESCRIPTION,
+  includeSidebar = true,
+  sideBarActiveItemID,
+  ogType,
+  lang = "zh-CN",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang} data-theme="lofi">
+  <head>
+    <BaseHead title={title} description={description} image={image} , ogType={ogType} />
+    {TRANSITION_API && <ViewTransitions />}
+  </head>
+  <body>
+    <div class="bg-base-100 drawer lg:drawer-open">
+      <input id="my-drawer" type="checkbox" class="drawer-toggle" />
+      <div class="drawer-content bg-base-100">
+        <Header title={SITE_TITLE} lang={lang.startsWith("zh") ? "zh" : "en"} />
+        <div class="md:flex md:justify-center">
+          <main class="p-6 pt-topgap lg:max-w-content max-w-[100vw]">
+            <slot />
+          </main>
+        </div>
+        <Footer lang={lang.startsWith("zh") ? "zh" : "en"} />
+      </div>
+      {includeSidebar && <SideBar sideBarActiveItemID={sideBarActiveItemID} lang={lang.startsWith("zh") ? "zh" : "en"} />}
+    </div>
+    <!-- 名词解释器:自动为正文中的术语添加悬停解释(含延伸阅读链接)与术语表跳转 -->
+    <script define:vars={{ terms: GLOSSARY }}>
+      function initGlossary() {
+        const lang = document.documentElement.lang.startsWith("zh") ? "zh" : "en";
+        const root = document.querySelector("main");
+        if (!root) return;
+        if (root.dataset.glossaryDone === "1") return; // ViewTransitions 切换后防重复执行
+        root.dataset.glossaryDone = "1";
+        const sorted = [...terms].sort((x, y) => y.term.length - x.term.length);
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+          acceptNode(node) {
+            const p = node.parentElement;
+            if (!p) return NodeFilter.FILTER_REJECT;
+            const tag = p.tagName;
+            if (tag === "A" || tag === "CODE" || tag === "PRE" || tag === "SCRIPT" || tag === "STYLE") {
+              return NodeFilter.FILTER_REJECT;
+            }
+            if (p.closest(".glossary-term")) return NodeFilter.FILTER_REJECT;
+            return NodeFilter.FILTER_ACCEPT;
+          },
+        });
+        const nodes = [];
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+        for (const node of nodes) {
+          let remaining = node.nodeValue;
+          const frag = document.createDocumentFragment();
+          let matchedAny = false;
+          while (remaining.length > 0) {
+            let hitTerm = null, hitName = null, hitIdx = -1;
+            for (const t of sorted) {
+              const names = [t.term, ...(t.aliases || [])];
+              for (const n of names) {
+                const i = remaining.indexOf(n);
+                if (i !== -1 && (hitIdx === -1 || i < hitIdx)) {
+                  hitTerm = t; hitName = n; hitIdx = i;
+                }
+              }
+            }
+            if (!hitTerm) { frag.appendChild(document.createTextNode(remaining)); break; }
+            if (hitIdx > 0) frag.appendChild(document.createTextNode(remaining.slice(0, hitIdx)));
+            const a = document.createElement("a");
+            a.className = "glossary-term";
+            a.href = "/glossary#" + encodeURIComponent(hitTerm.term);
+            a.dataset.tip = lang === "en" ? hitTerm.en : hitTerm.zh;
+            if (hitTerm.refUrl) a.dataset.ref = hitTerm.refUrl;
+            a.textContent = hitName;
+            frag.appendChild(a);
+            matchedAny = true;
+            remaining = remaining.slice(hitIdx + hitName.length);
+          }
+          if (matchedAny) node.parentNode.replaceChild(frag, node);
+        }
+      }
+
+      // 全局唯一的悬浮解释框(真实 DOM 元素,因此可以内嵌可点击链接)
+      function getTooltip() {
+        let tip = document.getElementById("glossary-tooltip");
+        if (tip) return tip;
+        tip = document.createElement("div");
+        tip.id = "glossary-tooltip";
+        // 监听挂在创建处:ViewTransitions 切页后悬浮框会被重建,挂在 DOMContentLoaded 上的监听会丢
+        tip.addEventListener("mouseenter", cancelHide);
+        tip.addEventListener("mouseleave", hideTooltip);
+        document.body.appendChild(tip);
+        return tip;
+      }
+
+      function showTooltip(termEl) {
+        const lang = document.documentElement.lang.startsWith("zh") ? "zh" : "en";
+        const tip = getTooltip();
+        tip.textContent = "";
+        const p = document.createElement("p");
+        p.textContent = termEl.dataset.tip;
+        tip.appendChild(p);
+        if (termEl.dataset.ref) {
+          const a = document.createElement("a");
+          a.href = termEl.dataset.ref;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = lang === "en" ? "Read more ↗" : "延伸阅读 ↗";
+          tip.appendChild(a);
+        }
+        tip.style.display = "block";
+        const r = termEl.getBoundingClientRect();
+        const tw = tip.offsetWidth, th = tip.offsetHeight;
+        let left = r.left + r.width / 2 - tw / 2;
+        left = Math.max(8, Math.min(left, window.innerWidth - tw - 8));
+        let top = window.scrollY + r.top - th - 8;
+        if (r.top - th - 8 < 0) top = window.scrollY + r.bottom + 8; // 上方放不下则翻到下方
+        tip.style.left = left + "px";
+        tip.style.top = top + "px";
+      }
+
+      let hideTimer = null;
+      function hideTooltip() {
+        hideTimer = setTimeout(() => { getTooltip().style.display = "none"; }, 500);
+      }
+      function cancelHide() { if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; } }
+
+      // 事件委托:悬停/聚焦术语时显示解释框;移开到解释框上不会消失(方便点击链接)
+      document.addEventListener("mouseover", (e) => {
+        const t = e.target.closest && e.target.closest(".glossary-term");
+        if (t) { cancelHide(); showTooltip(t); }
+      });
+      document.addEventListener("mouseout", (e) => {
+        if (e.target.closest && e.target.closest(".glossary-term")) hideTooltip();
+      });
+      document.addEventListener("focusin", (e) => {
+        const t = e.target.closest && e.target.closest(".glossary-term");
+        if (t) { cancelHide(); showTooltip(t); }
+      });
+      document.addEventListener("focusout", () => hideTooltip());
+      document.addEventListener("scroll", () => { cancelHide(); getTooltip().style.display = "none"; }, { passive: true });
+
+      // 彩蛋:点击标记为 data-dead 的卡片 → 弹出"禁止事项"提示(懂的人自然懂)
+      let deadToastTimer = null;
+      document.addEventListener("click", (e) => {
+        const a = e.target.closest && e.target.closest("a[data-dead]");
+        if (!a) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const lang = document.documentElement.lang.startsWith("zh") ? "zh" : "en";
+        let toast = document.getElementById("dead-toast");
+        if (!toast) {
+          toast = document.createElement("div");
+          toast.id = "dead-toast";
+          document.body.appendChild(toast);
+        }
+        toast.textContent = lang === "en" ? "Classified." : "禁止事项";
+        toast.classList.add("show");
+        clearTimeout(deadToastTimer);
+        deadToastTimer = setTimeout(() => toast.classList.remove("show"), 2000);
+      });
+
+
+      // ViewTransitions 下每次页面切换后都要重新执行;立即执行一次兼容事件已派发的情况
+      document.addEventListener("astro:page-load", initGlossary);
+      initGlossary();
+    </script>
+    <style is:global>
+      /* 中英观感平衡:汉字占满 em 字面框,同字号下比拉丁字形显大,
+         中文页面根字号略缩(15/16 ≈ 93.75%),所有 rem 尺寸随比例收敛 */
+      html[lang^="zh"] { font-size: 15px; }
+      /* 侧栏菜单行钉死 48px(中英同高),防止切换语言时选项位移 */
+      .menu a.menurow {
+        display: flex;
+        align-items: center;
+        height: 48px;
+        padding: 0 16px;
+        font-size: 16px;
+        line-height: 24px;
+      }
+      .glossary-term {
+        border-bottom: 1px dashed oklch(var(--a));
+        cursor: help;
+        color: inherit;
+        text-decoration: none;
+      }
+      #glossary-tooltip {
+        position: absolute;
+        display: none;
+        max-width: 300px;
+        background-color: oklch(var(--b3));
+        color: oklch(var(--bc));
+        border: 1px solid oklch(var(--bc) / 0.25);
+        border-radius: 0.5rem;
+        padding: 0.55rem 0.7rem;
+        font-size: 0.8rem;
+        line-height: 1.5;
+        z-index: 60;
+        box-shadow: 0 4px 16px rgb(0 0 0 / 0.25);
+      }
+      #glossary-tooltip p { margin: 0; }
+      #glossary-tooltip a {
+        display: inline-block;
+        margin-top: 0.4rem;
+        color: oklch(var(--a));
+        text-decoration: underline;
+        pointer-events: auto;
+      }
+      /* 禁止事项 彩蛋提示:屏幕居中、红色醒目 */
+      #dead-toast {
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%) scale(0.85);
+        background-color: #d93025;
+        color: #ffffff;
+        border: 2px solid #a50e0e;
+        border-radius: 0.75rem;
+        padding: 1rem 2.2rem;
+        font-size: 1.5rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        z-index: 70;
+        box-shadow: 0 8px 30px rgb(217 48 37 / 0.45);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.2s ease, transform 0.2s ease;
+        pointer-events: none;
+      }
+      #dead-toast.show {
+        opacity: 1;
+        visibility: visible;
+        transform: translate(-50%, -50%) scale(1);
+      }
+    </style>
+  </body>
+</html>

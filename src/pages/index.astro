@@ -1,0 +1,86 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import HorizontalCard from "../components/HorizontalCard.astro";
+import LangSwitch from "../components/LangSwitch.astro";
+import { getCollection } from "astro:content";
+import createSlug from "../lib/createSlug"
+
+const posts = (await getCollection("blog")).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const last_posts = posts.slice(0, 3);
+---
+
+<BaseLayout sideBarActiveItemID="home">
+  <div class="pb-12 mt-gap">
+    <LangSwitch zhUrl="/" enUrl="/en/" current="zh" />
+    <div class="text-xl py-1">你好 👋</div>
+    <div class="text-5xl font-bold">我是云吞(YKK)</div>
+    <div class="text-3xl py-3 font-bold">自动化工程师 · 综合监控(SCADA/ISCS)与工业自动化</div>
+    <div class="py-2">
+      <text class="text-lg">
+        6 年自动化领域经验:城市轨道交通线路级综合监控系统(ISCS)维护与改造 3 年,
+        后转向工业自动化项目交付(施耐德/西门子平台),现从事水电解制氢装备的电气与自动化研发。
+        擅长 PLC 编程调试、SCADA 组态、多系统联调,以及基于 Comsol / UE5 / S7 PLC 仿真器的工艺仿真联动。
+        当前个人项目方向:基于 Unreal Engine 构建自动化运维模拟游戏——电气设计与 PLC 编程为前置,
+        系统运维与故障排查为核心玩法。
+      </text>
+    </div>
+    <div class="py-2 text-sm opacity-75">
+      ☕ 雀巢速溶咖啡爱好者:袋装咖啡粉直接倒嘴里,喝口水一口闷的那种玩家。<br />
+      🥽 PICO 4 Ultra 用户 / 开发者。<br />
+      🖨️ 3D 打印玩家,拓竹 P1S + AMS 持有者。
+    </div>
+    <div class="mt-8">
+      <a class="btn" href="https://github.com/Aluminumykk" target="_blank">GitHub 主页</a>
+      <a href="/cv" class="btn btn-outline ml-5">查看简历</a>
+    </div>
+  </div>
+
+  <div>
+    <div class="text-3xl w-full font-bold mb-2">我的项目 {"</>"}</div>
+  </div>
+
+  <HorizontalCard
+    title="USCADA 插件"
+    img="/project-uscada-ue.webp"
+    desc="一款基于 Unreal Engine 的 3D SCADA 插件。"
+    url="#"
+    dead
+  />
+  <div class="divider my-0"></div>
+  <HorizontalCard
+    title="地铁车站 ISCS 仿真实训平台"
+    img="/project-iscs-sim.webp"
+    desc="独立开发:基于 UE5 的虚拟 ISCS 操作培训平台,实现 Citect SCADA 与 3D 程序双向交互。"
+    url="#"
+    dead
+  />
+  <div class="divider my-0"></div>
+  <HorizontalCard
+    title="250kW AEM 水电解制氢系统"
+    img="/project-h2-sim.webp"
+    desc="西门子 PLC 制氢流程自动控制、压力/温度闭环调节与多级安全联锁,WinCC 上位。"
+    url="#"
+    dead
+  />
+
+  <div>
+    <div class="text-3xl w-full font-bold mb-5 mt-10">最新博客</div>
+  </div>
+
+  {
+    last_posts.map((post) => (
+      <>
+        <HorizontalCard
+          title={post.data.title}
+          img={post.data.heroImage}
+          desc={post.data.description}
+          url={"/blog/" + createSlug(post.data.title, post.slug)}
+          target="_self"
+          badge={post.data.badge}
+        />
+        <div class="divider my-0" />
+      </>
+    ))
+  }
+</BaseLayout>

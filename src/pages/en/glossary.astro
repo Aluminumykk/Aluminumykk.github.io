@@ -1,0 +1,28 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import LangSwitch from "../../components/LangSwitch.astro";
+import { GLOSSARY } from "../../data/glossary";
+---
+
+<BaseLayout title="Glossary" sideBarActiveItemID="glossary" lang="en">
+  <div class="mb-gap">
+    <LangSwitch zhUrl="/glossary" enUrl="/en/glossary" current="en" />
+    <div class="text-3xl w-full font-bold">Glossary</div>
+    <p class="text-sm opacity-75 mt-2">
+      Terms in the site's content are underlined with a dashed line — hover to see the explanation
+      (on mobile, tap a term to jump to this page).
+    </p>
+  </div>
+
+  <div class="grid gap-4">
+    {
+      GLOSSARY.map((t) => (
+        <div class="card bg-base-200 p-4" id={t.term}>
+          <div class="font-bold text-lg">{t.term}</div>
+          <p class="mt-1">{t.en}</p>
+          <p class="mt-2 text-sm opacity-75">{t.zh}</p>
+        </div>
+      ))
+    }
+  </div>
+</BaseLayout>

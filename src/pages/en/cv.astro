@@ -1,0 +1,105 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import TimeLineElement from "../../components/cv/TimeLine.astro";
+import LangSwitch from "../../components/LangSwitch.astro";
+---
+
+<BaseLayout title="Resume" sideBarActiveItemID="cv" lang="en">
+  <div class="mb-gap">
+    <LangSwitch zhUrl="/cv" enUrl="/en/cv" current="en" />
+    <div class="text-3xl w-full font-bold">Profile</div>
+  </div>
+
+  <div class="mb-10 text-justify">
+    Automation engineer with 6 years of experience in industrial automation.
+    My first four years were in urban rail transit, mainly maintaining and upgrading line-level
+    Integrated Supervision and Control Systems (ISCS, including FAS/BAS) and handling liaison work
+    for new-line construction, familiar with large-scale redundant PLC architectures and
+    multi-system interface integration; then full-cycle industrial automation project delivery
+    (electrical design, PLC programming, HMI/SCADA development, on-site commissioning); now electrical
+    and automation R&D for water-electrolysis hydrogen production equipment.
+    Personal project: an Unreal Engine-based automation-operations simulation game
+    (real industrial logic with a friendly onboarding curve: electrical design and PLC programming as
+    the prologue, system operations and troubleshooting as the core gameplay),
+    plus a companion UE5-based SCADA tool.
+  </div>
+
+  <div class="mb-gap">
+    <div class="text-3xl w-full font-bold">Education</div>
+  </div>
+
+  <div class="time-line-container grid gap-4 mb-10">
+    <TimeLineElement
+      title="Shenzhen University · B.Eng. in Transportation (Urban Rail Transit)"
+      subtitle="2016 - 2020, College of Mechatronics and Control Engineering"
+    />
+  </div>
+
+  <div class="mb-gap">
+    <div class="text-3xl w-full font-bold">Experience</div>
+  </div>
+
+  <div class="time-line-container mb-10">
+    <TimeLineElement
+      title="Hydrogen Equipment R&D Company · Electrical Engineer"
+      subtitle="2025 - Present, Shenzhen"
+    >
+      R&D role in water-electrolysis hydrogen production (core product: electrolyzers). Independently
+      responsible for electrical design, PLC programming, HMI development and on-site commissioning.
+      Led the automatic control, closed-loop regulation and multi-stage safety interlocks of a 250kW
+      AEM hydrogen production system (Siemens PLC + WinCC); built a bridge between Comsol, an S7 PLC
+      simulator and UE to realize process simulation of water electrolysis, linking the control logic
+      and the process model in a real-time closed loop.
+    </TimeLineElement>
+    <TimeLineElement
+      title="Electrical Automation Integrator · Automation Engineer"
+      subtitle="2024 - 2025, Shenzhen"
+    >
+      Industrial automation project delivery: full electrical scope (drawings, PLC programming, HMI,
+      interface commissioning) for a rail-transit equipment project on Schneider large PLCs with safety
+      PLCs and safety relays, delivered from 0 to 1; Siemens PLC development for a water treatment
+      platform. Also provided Schneider product selection support (for customers in lithium-battery
+      equipment, logistics equipment and other industries) and SICK sensor technical support, and earned
+      the Schneider Electric Expert certification.
+    </TimeLineElement>
+    <TimeLineElement
+      title="Urban Rail Transit Operator · Automation Engineer"
+      subtitle="2021 - 2024, Shenzhen"
+    >
+      Maintained the ISCS system (including FAS and BAS) for ~30 stations on a metro line: 4 redundant
+      Rockwell large PLCs per station and 10,000+ SCADA monitoring points per station. Completed 4
+      system retrofit projects and one classified-protection grading and retrofit for the line;
+      led the diagnosis of multiple critical faults, including a network storm that interrupted
+      communications across the whole line; acted as discipline liaison for a new-line construction
+      project, reviewing interface drawings and participating in equipment acceptance. Also served as
+      the workshop's information security administrator (classified-protection remediation, security
+      training, penetration-test spot checks).
+    </TimeLineElement>
+    <TimeLineElement
+      title="Urban Rail Transit Operator · Station Attendant"
+      subtitle="2020 - 2021, Shenzhen"
+    >
+      Station attendant at elevated metro stations, responsible for day-to-day station operations
+      (passenger organization, patrol and duty shifts, peak-crowd management), and delivered in-district
+      training on the supervisory control and signalling systems.
+    </TimeLineElement>
+  </div>
+
+  <div class="mb-gap">
+    <div class="text-3xl w-full font-bold">Skills</div>
+  </div>
+
+  <ul class="list-disc md:columns-5 columns-2 mx-6">
+    <li>ISCS / SCADA</li>
+    <li>Rockwell PLCs</li>
+    <li>Siemens PLCs</li>
+    <li>Schneider PLCs</li>
+    <li>TIA Portal / WinCC</li>
+    <li>Modbus RTU/TCP</li>
+    <li>OPC UA / MQTT</li>
+    <li>S7 / Profinet</li>
+    <li>Wireshark</li>
+    <li>UE5</li>
+    <li>Comsol</li>
+  </ul>
+</BaseLayout>

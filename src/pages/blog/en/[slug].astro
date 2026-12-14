@@ -1,0 +1,48 @@
+---
+import { CollectionEntry, getCollection } from "astro:content";
+import { BlogSchema } from "../../../content/config";
+import PostLayout from "../../../layouts/PostLayout.astro";
+import createSlug from "../../../lib/createSlug"
+
+export async function getStaticPaths() {
+  const postEntries = await getCollection("blogEn");
+  return postEntries.map((entry) => ({
+    params: { slug: createSlug(entry.data.title, entry.slug) },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<"blogEn">;
+}
+
+const { entry } = Astro.props;
+const post: BlogSchema = entry.data;
+const { Content } = await entry.render();
+
+const enUrl = "/blog/en/" + createSlug(post.title, entry.slug);
+
+// 中文版本:优先用题头 translation 指定的路径;否则找文件名相同的中文文章;再否则指向中文列表页
+let zhUrl = post.translation;
+if (!zhUrl) {
+  const zhPosts = await getCollection("blog");
+  const match = zhPosts.find((p) => p.slug === entry.slug);
+  zhUrl = match ? "/blog/" + createSlug(match.data.title, match.slug) : "/blog/";
+}
+---
+
+<PostLayout
+  title={post.title}
+  description={post.description}
+  pubDate={post.pubDate}
+  heroImage={post.heroImage}
+  updatedDate={post.updatedDate}
+  badge={post.badge}
+  tags={post.tags}
+  zhUrl={zhUrl}
+  enUrl={enUrl}
+  current="en"
+  lang="en"
+>
+  <Content />
+</PostLayout>

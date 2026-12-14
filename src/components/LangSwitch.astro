@@ -1,0 +1,24 @@
+---
+// 文章页语言切换按钮:中文 / EN
+// zhUrl / enUrl 为对应语言版本的链接;无对应文章时应传入该语言的列表页链接
+const { zhUrl, enUrl, current } = Astro.props;
+---
+
+{
+  (zhUrl || enUrl) && (
+    <div class="not-prose flex gap-2 mb-gap">
+      <a
+        href={zhUrl}
+        class={`btn btn-xs no-underline h-pill ${current === "zh" ? "btn-primary" : "btn-outline"}`}
+      >
+        中文
+      </a>
+      <a
+        href={enUrl}
+        class={`btn btn-xs no-underline h-pill ${current === "en" ? "btn-primary" : "btn-outline"}`}
+      >
+        EN
+      </a>
+    </div>
+  )
+}

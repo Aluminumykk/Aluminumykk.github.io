@@ -1,0 +1,90 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import TimeLineElement from "../components/cv/TimeLine.astro";
+import LangSwitch from "../components/LangSwitch.astro";
+---
+
+<BaseLayout title="简历" sideBarActiveItemID="cv">
+  <div class="mb-gap">
+    <LangSwitch zhUrl="/cv" enUrl="/en/cv" current="zh" />
+    <div class="text-3xl w-full font-bold">个人简介</div>
+  </div>
+
+  <div class="mb-10 text-justify">
+    自动化工程师,6 年自动化领域经验。前 4 年在城市轨道交通行业,主要负责线路级综合监控系统(ISCS,含 FAS/BAS)
+    的维护、改造与新线建设联络,熟悉大型 PLC 冗余架构与多专业接口联调;之后转向工业自动化项目全栈交付
+    (电气设计、PLC 编程、HMI/上位机开发、现场调试),现从事水电解制氢装备的电气与自动化研发。
+    当前个人项目方向:基于 Unreal Engine 构建自动化运维模拟游戏(真实工业逻辑、友好上手:
+    电气设计与 PLC 编程为前置,系统运维与故障排查为核心玩法),
+    并开发配套的 UE5 版 SCADA 工具。
+  </div>
+
+  <div class="mb-gap">
+    <div class="text-3xl w-full font-bold">教育经历</div>
+  </div>
+
+  <div class="time-line-container grid gap-4 mb-10">
+    <TimeLineElement
+      title="深圳大学 · 交通运输(城市轨道交通方向)"
+      subtitle="2016 - 2020,机电与控制工程学院,本科"
+    />
+  </div>
+
+  <div class="mb-gap">
+    <div class="text-3xl w-full font-bold">工作经历</div>
+  </div>
+
+  <div class="time-line-container mb-10">
+    <TimeLineElement
+      title="氢能装备研发公司 · 电气工程师"
+      subtitle="2025 - 至今,深圳"
+    >
+      水电解制氢行业(核心产品电解槽)研发岗,独立负责电气设计、PLC 程序、HMI 开发与现场调试。
+      主导 250kW AEM 制氢系统(西门子 PLC + WinCC)的自动控制、闭环调节与多级安全联锁;
+      基于 Comsol 与 S7 PLC 仿真器及 UE 构建桥接器,实现水电解制氢过程工艺仿真模拟,
+      打通仿真模型与 PLC 仿真器,实现控制逻辑与工艺模型实时闭环联动。
+    </TimeLineElement>
+    <TimeLineElement
+      title="电气自动化集成商 · 自动化工程师"
+      subtitle="2024 - 2025,深圳"
+    >
+      工业自动化项目交付:施耐德大型 PLC + 安全型 PLC 的轨道交通配套装备项目电气开发全包(出图、编程、
+      界面、接口调试,完成 0→1 交付);西门子 PLC 水处理平台开发。同时承担施耐德产品选型支持
+      (服务锂电设备、物流装备等行业客户)与 SICK 传感器技术支持,获施耐德电气专家认证。
+    </TimeLineElement>
+    <TimeLineElement
+      title="城市轨道交通运营公司 · 自动化工程师"
+      subtitle="2021 - 2024,深圳"
+    >
+      负责一条地铁线路全线约 30 个站点 ISCS 系统(含 FAS、BAS)维护:每站罗克韦尔大型 PLC 4 台两两冗余、
+      每站 SCADA 监控点位 1 万+。完成 4 次系统设备改造、1 次线路系统等级保护定级及改造,
+      牵头处置中心环网网络风暴致全线通信中断等多起疑难故障;担任新线建设专业联络人,
+      审核多系统接口图纸与方案、参与设备验收。兼任车间信息安全管理员(等保整改、安全培训、渗透抽查)。
+    </TimeLineElement>
+    <TimeLineElement
+      title="城市轨道交通运营公司 · 车站值班员(站务)"
+      subtitle="2020 - 2021,深圳"
+    >
+      高架式地铁站站务,负责车站日常运营(客运组织、巡视值守、大客流保障等),
+      并承担站区内综合监控与信号系统的培训工作。
+    </TimeLineElement>
+  </div>
+
+  <div class="mb-gap">
+    <div class="text-3xl w-full font-bold">技能</div>
+  </div>
+
+  <ul class="list-disc md:columns-5 columns-2 mx-6">
+    <li>ISCS / SCADA</li>
+    <li>罗克韦尔 PLC</li>
+    <li>西门子 PLC</li>
+    <li>施耐德 PLC</li>
+    <li>TIA Portal / WinCC</li>
+    <li>Modbus RTU/TCP</li>
+    <li>OPC UA / MQTT</li>
+    <li>S7 / Profinet</li>
+    <li>Wireshark</li>
+    <li>UE5</li>
+    <li>Comsol</li>
+  </ul>
+</BaseLayout>

@@ -1,0 +1,27 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import LangSwitch from "../components/LangSwitch.astro";
+import { GLOSSARY } from "../data/glossary";
+---
+
+<BaseLayout title="术语表" sideBarActiveItemID="glossary">
+  <div class="mb-gap">
+    <LangSwitch zhUrl="/glossary" enUrl="/en/glossary" current="zh" />
+    <div class="text-3xl w-full font-bold">术语表</div>
+    <p class="text-sm opacity-75 mt-2">
+      站点正文中的术语带虚线下划线,鼠标悬停即可查看解释(手机端点击术语跳到此页)。
+    </p>
+  </div>
+
+  <div class="grid gap-4">
+    {
+      GLOSSARY.map((t) => (
+        <div class="card bg-base-200 p-4" id={t.term}>
+          <div class="font-bold text-lg">{t.term}</div>
+          <p class="mt-1">{t.zh}</p>
+          <p class="mt-2 text-sm opacity-75">{t.en}</p>
+        </div>
+      ))
+    }
+  </div>
+</BaseLayout>

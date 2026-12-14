@@ -1,0 +1,93 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import HorizontalCard from "../../components/HorizontalCard.astro";
+import LangSwitch from "../../components/LangSwitch.astro";
+import { getCollection } from "astro:content";
+import createSlug from "../../lib/createSlug";
+
+const posts = (await getCollection("blogEn")).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const last_posts = posts.slice(0, 3);
+---
+
+<BaseLayout
+  lang="en"
+  title="YKK — Automation Engineer"
+  description="Automation engineer working on SCADA/ISCS supervision for urban rail and industrial automation; personal projects in UE5 simulation games and 3D printing."
+  sideBarActiveItemID="home"
+>
+  <div class="pb-12 mt-gap">
+    <LangSwitch zhUrl="/" enUrl="/en/" current="en" />
+    <div class="text-xl py-1">Hi 👋</div>
+    <div class="text-5xl font-bold">I'm YKK</div>
+    <div class="text-3xl py-3 font-bold">Automation Engineer · Supervisory Control (SCADA/ISCS) & Industrial Automation</div>
+    <div class="py-2">
+      <text class="text-lg">
+        Six years in automation: three years maintaining and upgrading line-level Integrated Supervisory Control Systems (ISCS)
+        for urban rail transit, then industrial automation project delivery (Schneider / Siemens platforms), and now electrical
+        and automation R&D for water-electrolysis hydrogen production equipment.
+        Skilled in PLC programming and commissioning, SCADA configuration, multi-system integration, and process-simulation
+        linking with Comsol / UE5 / S7 PLC simulators.
+        Current personal project: an automation-operations simulation game built on Unreal Engine — electrical design and PLC
+        programming as the prerequisites, system operations and fault diagnosis as the core gameplay.
+      </text>
+    </div>
+    <div class="py-2 text-sm opacity-75">
+      ☕ Nestlé instant-coffee enthusiast: the kind who pours the powder straight into the mouth and downs it with a sip of water.<br />
+      🥽 PICO 4 Ultra user / developer.<br />
+      🖨️ 3D printing hobbyist; Bambu Lab P1S + AMS owner.
+    </div>
+    <div class="mt-8">
+      <a class="btn" href="https://github.com/Aluminumykk" target="_blank">GitHub profile</a>
+      <a href="/cv" class="btn btn-outline ml-5">Resume</a>
+    </div>
+  </div>
+
+  <div>
+    <div class="text-3xl w-full font-bold mb-2">My projects {"</>"}</div>
+  </div>
+
+  <HorizontalCard
+    title="USCADA Plugin"
+    img="/project-uscada-ue.webp"
+    desc="A 3D SCADA plugin based on Unreal Engine."
+    url="#"
+    dead
+  />
+  <div class="divider my-0"></div>
+  <HorizontalCard
+    title="Metro Station ISCS Simulation Training Platform"
+    img="/project-iscs-sim.webp"
+    desc="Independently developed: a UE5-based virtual ISCS operation training platform with two-way interaction between Citect SCADA and the 3D scene."
+    url="#"
+    dead
+  />
+  <div class="divider my-0"></div>
+  <HorizontalCard
+    title="250kW AEM Water-Electrolysis Hydrogen Production System"
+    img="/project-h2-sim.webp"
+    desc="Automatic control of a Siemens-PLC hydrogen production process: pressure / temperature closed-loop regulation and multi-stage safety interlocks, WinCC HMI."
+    url="#"
+    dead
+  />
+
+  <div>
+    <div class="text-3xl w-full font-bold mb-5 mt-10">Latest posts</div>
+  </div>
+
+  {
+    last_posts.map((post) => (
+      <>
+        <HorizontalCard
+          title={post.data.title}
+          img={post.data.heroImage}
+          desc={post.data.description}
+          url={"/blog/en/" + createSlug(post.data.title, post.slug)}
+          target="_self"
+          badge={post.data.badge}
+        />
+        <div class="divider my-0" />
+      </>
+    ))
+  }
+</BaseLayout>
