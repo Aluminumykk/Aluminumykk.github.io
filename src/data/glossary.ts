@@ -160,4 +160,10 @@ export const GLOSSARY: GlossaryTerm[] = [
     en: "Urban rail transit: public transport systems that move passengers within a city on dedicated tracks — metros (subways), light rail, trams and similar — as opposed to long-distance mainline railways. High capacity, frequent service and closely spaced stations are its hallmarks; a line typically consists of stations, tunnels or viaducts, and a line-level control centre, and its daily operations rely heavily on automation systems such as ISCS.",
     refUrl: "https://en.wikipedia.org/wiki/Urban_rail_transit",
   },
+  {
+    term: "搪瓷钢板",
+    aliases: ["搪瓷钢板墙面"],
+    zh: "搪瓷钢板:在钢板表面涂覆搪瓷釉料、经高温烧结而成的复合材料板材,瓷层与钢板牢固结合。常用于地铁站、隧道等公共空间的墙面与柱面装饰,表面致密光滑,易清洁、耐酸碱、不褪色,适合人流密集环境的长期维护。",
+    en: "Enamel steel plate: a composite panel made by coating a steel sheet with porcelain enamel and firing it at high temperature, so the enamel layer bonds firmly to the steel. It is widely used to clad walls and columns in subway stations, tunnels and other public spaces — the dense, smooth surface is easy to clean, resistant to acids and alkalis, and long-lasting in high-traffic environments.",
+  },
 ];
